@@ -198,7 +198,7 @@ export function Whiteboard({ currentUser }: WhiteboardProps) {
           initialData={{
             elements: [],
             appState: {
-              theme: 'dark',
+              theme: 'light',
               viewBackgroundColor: bgColor,
               gridSize: null,           // we use our own CSS grid overlay
               activeTool: { type: 'selection', locked: true },
