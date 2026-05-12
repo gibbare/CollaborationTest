@@ -9,6 +9,7 @@ const { registerWhiteboardSync } = require('./sockets/whiteboardSync');
 const { registerChatSync } = require('./sockets/chatSync');
 const { registerTaskSync } = require('./sockets/taskSync');
 const db = require('./db');
+const tunnel = require('./tunnel');
 
 const app = express();
 const server = http.createServer(app);
@@ -57,6 +58,22 @@ io.on('connection', (socket) => {
   registerWhiteboardSync(io, socket);
   registerChatSync(io, socket);
   registerTaskSync(io, socket);
+
+  // Send current tunnel state to newly connected client
+  socket.emit('tunnel:state', tunnel.getState());
+
+  socket.on('tunnel:start', () => {
+    tunnel.startTunnel(
+      PORT,
+      (url, status) => io.emit('tunnel:state', { url, status }),
+      () => io.emit('tunnel:state', { url: null, status: 'idle' })
+    );
+  });
+
+  socket.on('tunnel:stop', () => {
+    tunnel.stopTunnel();
+    io.emit('tunnel:state', { url: null, status: 'idle' });
+  });
 
   socket.on('disconnect', () => {
     console.log(`[disconnect] ${socket.id}`);
